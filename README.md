@@ -24,6 +24,18 @@ cd MicroView-*
 
 Then launch **MicroView** from your application menu, or run `microview`.
 
+## Install (Windows, prebuilt)
+
+Download `MicroView-<version>-windows-x86_64.zip`, extract it and run
+`MicroView.exe`. Windows SmartScreen may warn about an unknown publisher:
+choose *More info → Run anyway*.
+
+## Install (macOS, prebuilt, Apple Silicon)
+
+Download `MicroView-<version>-macos-arm64.zip`, extract it and drag
+`MicroView.app` into *Applications*. The first time, right-click the app and
+choose *Open* (Gatekeeper warning), then allow camera access when asked.
+
 ## Build
 
 Requirements: CMake ≥ 3.20, a C11 compiler and SDL3 ≥ 3.2.
@@ -92,6 +104,11 @@ tar xzf MicroView-*.tar.gz
 cd MicroView-*
 ./install.sh
 ```
+
+En Windows basta con descomprimir el `.zip` y ejecutar `MicroView.exe`
+(SmartScreen → *Más información → Ejecutar de todas formas*). En macOS
+(Apple Silicon) arrastra `MicroView.app` a *Aplicaciones* y ábrelo con clic
+derecho → *Abrir* la primera vez; concede acceso a la cámara.
 
 Compilar:
 
