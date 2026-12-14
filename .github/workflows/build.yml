@@ -17,13 +17,10 @@ jobs:
         include:
           - os: ubuntu-22.04
             name: linux-x86_64
-            asset: linux-x86_64.tar.gz
           - os: windows-latest
             name: windows-x86_64
-            asset: windows-x86_64.zip
           - os: macos-latest
             name: macos-arm64
-            asset: macos-arm64.zip
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -62,7 +59,7 @@ jobs:
           cp packaging/MicroView.desktop packaging/microview.svg \
              packaging/install.sh README.md LICENSE "pkg/$name/"
           chmod +x "pkg/$name/install.sh"
-          tar -C pkg -czf "release-${{ matrix.asset }}" "$name"
+          tar -C pkg -czf "MicroView-${GITHUB_REF_NAME:-dev}-linux-x86_64.tar.gz" "$name"
 
       - name: Package (Windows)
         if: runner.os == 'Windows'
@@ -73,7 +70,7 @@ jobs:
           mkdir -p "pkg/$name"
           cp build/Release/microview.exe "pkg/$name/MicroView.exe"
           cp README.md LICENSE "pkg/$name/"
-          (cd pkg && 7z a "../release-${{ matrix.asset }}" "$name")
+          (cd pkg && 7z a "../MicroView-${GITHUB_REF_NAME:-dev}-windows-x86_64.zip" "$name")
 
       - name: Package (macOS)
         if: runner.os == 'macOS'
@@ -106,12 +103,12 @@ jobs:
           PLIST
           codesign --force --deep --sign - "$app" || true
           cp README.md LICENSE "pkg/$name/"
-          (cd pkg && zip -ry "../release-${{ matrix.asset }}" "$name")
+          (cd pkg && zip -ry "../MicroView-${GITHUB_REF_NAME:-dev}-macos-arm64.zip" "$name")
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
-          path: release-${{ matrix.asset }}
+          path: MicroView-*
           if-no-files-found: error
 
   release:
