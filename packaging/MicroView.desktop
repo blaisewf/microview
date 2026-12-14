@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=MicroView
+Comment=Visor a pantalla completa para microscopios USB
+Exec=microview
+Type=Application
+Categories=Graphics;
+Icon=microview
+Terminal=false
+StartupNotify=false
+StartupWMClass=MicroView

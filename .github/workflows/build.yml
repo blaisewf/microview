@@ -1,0 +1,110 @@
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: linux-x86_64
+            asset: linux-x86_64.tar.gz
+          - os: windows-latest
+            name: windows-x86_64
+            asset: windows-x86_64.zip
+          - os: macos-latest
+            name: macos-arm64
+            asset: macos-arm64.zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev \
+            libxfixes-dev libxss-dev libxkbcommon-dev libwayland-dev \
+            libdecor-0-dev libegl1-mesa-dev libgl1-mesa-dev libdrm-dev \
+            libasound2-dev libpulse-dev libudev-dev libdbus-1-dev
+
+      - name: Configure
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DMICROVIEW_SYSTEM_SDL3=OFF
+          -DSDL_ALSA=OFF -DSDL_PULSEAUDIO=OFF -DSDL_PIPEWIRE=OFF
+          -DSDL_JACK=OFF -DSDL_DBUS=OFF -DSDL_IBUS=OFF
+          -DSDL_JOYSTICK=OFF -DSDL_HAPTIC=OFF -DSDL_SENSOR=OFF
+          -DSDL_POWER=OFF -DSDL_HIDAPI=OFF
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -e
+          name="MicroView-${GITHUB_REF_NAME:-dev}-linux-x86_64"
+          mkdir -p "pkg/$name"
+          cp build/microview "pkg/$name/"
+          cp packaging/MicroView.desktop packaging/microview.svg \
+             packaging/install.sh README.md LICENSE "pkg/$name/"
+          chmod +x "pkg/$name/install.sh"
+          tar -C pkg -czf "release-${{ matrix.asset }}" "$name"
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -e
+          name="MicroView-${GITHUB_REF_NAME:-dev}-windows-x86_64"
+          mkdir -p "pkg/$name"
+          cp build/Release/microview.exe "pkg/$name/MicroView.exe"
+          cp README.md LICENSE "pkg/$name/"
+          (cd pkg && 7z a "../release-${{ matrix.asset }}" "$name")
+
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -e
+          name="MicroView-${GITHUB_REF_NAME:-dev}-macos-arm64"
+          mkdir -p "pkg/$name"
+          cp build/microview "pkg/$name/MicroView"
+          chmod +x "pkg/$name/MicroView"
+          cp README.md LICENSE "pkg/$name/"
+          (cd pkg && zip -r "../release-${{ matrix.asset }}" "$name")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: release-${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true

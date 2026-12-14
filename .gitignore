@@ -1,0 +1,12 @@
+build/
+dist/
+pkg/
+release/
+*.o
+*.obj
+*.exe
+*.tar.gz
+*.zip
+.DS_Store
+build-static/
+build-*/
