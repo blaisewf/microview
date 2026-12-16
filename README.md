@@ -8,6 +8,7 @@ Native C, SDL3, GPU scaling, no Electron, no frameworks.
 - GPU linear interpolation (e.g. 640×480 → 1920×1080 or your monitor size)
 - **Ctrl + mouse wheel** zoom anchored at the cursor
 - Drag to pan, double-click / `0` to reset
+- **Space** freezes the current image (press again to resume)
 - Automatic camera reconnect
 - Static builds, no runtime dependencies (see releases)
 
@@ -63,6 +64,7 @@ Useful options:
 | Zoom at cursor | **Ctrl + mouse wheel** |
 | Pan when zoomed | Left-drag |
 | Reset zoom | Double-click, or `0` |
+| Freeze / unfreeze image | `Space` |
 | Full screen | `F11` |
 | Leave full screen | `Esc` |
 | Quit | `Q` |

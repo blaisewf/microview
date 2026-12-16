@@ -40,6 +40,7 @@ typedef struct {
     float pan_last_x, pan_last_y;
 
     bool fullscreen;
+    bool frozen;
     bool running;
     bool dirty;
 
@@ -157,6 +158,7 @@ static bool open_camera(App *app, int index)
 
     app->camera = camera;
     app->camera_id = id;
+    app->frozen = false;
     return true;
 }
 
@@ -248,6 +250,13 @@ static void toggle_fullscreen(App *app)
     app->dirty = true;
 }
 
+static void toggle_freeze(App *app)
+{
+    app->frozen = !app->frozen;
+    app->last_title_ms = 0;
+    app->dirty = true;
+}
+
 static bool ensure_texture(App *app, SDL_Surface *frame)
 {
     if (frame->w <= 0 || frame->h <= 0) {
@@ -325,6 +334,28 @@ static void render(App *app)
         SDL_RenderTexture(app->renderer, app->texture, NULL, &dst);
     }
 
+    if (app->frozen) {
+        const float u = SDL_max(1.0f, (float)app->out_h / 1080.0f);
+        const float margin = 20.0f * u;
+        const float bw = 64.0f * u;
+        const float bh = 44.0f * u;
+        const float bar_w = 7.0f * u;
+        const float bar_h = 22.0f * u;
+        const float gap = 10.0f * u;
+        const SDL_FRect bg = {margin, margin, bw, bh};
+        const SDL_FRect bar1 = {margin + (bw - (bar_w * 2.0f + gap)) / 2.0f,
+                                margin + (bh - bar_h) / 2.0f, bar_w, bar_h};
+        const SDL_FRect bar2 = {bar1.x + bar_w + gap, bar1.y, bar_w, bar_h};
+
+        SDL_SetRenderDrawBlendMode(app->renderer, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(app->renderer, 0, 0, 0, 180);
+        SDL_RenderFillRect(app->renderer, &bg);
+        SDL_SetRenderDrawColor(app->renderer, 255, 255, 255, 255);
+        SDL_RenderFillRect(app->renderer, &bar1);
+        SDL_RenderFillRect(app->renderer, &bar2);
+        SDL_SetRenderDrawBlendMode(app->renderer, SDL_BLENDMODE_NONE);
+    }
+
     SDL_RenderPresent(app->renderer);
     app->dirty = false;
 }
@@ -339,8 +370,10 @@ static void update_title(App *app)
 
     char title[192];
     if (app->src_w > 0) {
-        SDL_snprintf(title, sizeof(title), APP_NAME " - %dx%d -> %dx%d | %.0f fps | %.2fx",
-                     app->src_w, app->src_h, app->out_w, app->out_h, app->fps, app->zoom);
+        SDL_snprintf(title, sizeof(title),
+                     APP_NAME " - %dx%d -> %dx%d | %.0f fps | %.2fx%s",
+                     app->src_w, app->src_h, app->out_w, app->out_h, app->fps,
+                     app->zoom, app->frozen ? " | FROZEN" : "");
     } else {
         SDL_snprintf(title, sizeof(title), APP_NAME " — waiting for camera…");
     }
@@ -410,6 +443,7 @@ static void usage(const char *argv0)
            "  Ctrl + wheel        zoom anchored at the cursor\n"
            "  Drag                pan the zoomed image\n"
            "  Double-click / 0    reset zoom\n"
+           "  Space               freeze / unfreeze image\n"
            "  F11                 toggle fullscreen\n"
            "  Esc                 leave fullscreen / quit\n"
            "  Q                   quit\n",
@@ -521,6 +555,8 @@ int main(int argc, char *argv[])
                     app.running = false;
                 } else if (event.key.key == SDLK_0) {
                     reset_view(&app);
+                } else if (event.key.key == SDLK_SPACE) {
+                    toggle_freeze(&app);
                 }
                 on_activity(&app);
                 break;
@@ -590,6 +626,8 @@ int main(int argc, char *argv[])
                     }
                     app.tex_w = app.tex_h = 0;
                     app.src_w = app.src_h = 0;
+                    app.frozen = false;
+                    app.last_title_ms = 0;
                     app.last_open_try_ms = 0;
                     app.dirty = true;
                 }
@@ -628,7 +666,9 @@ int main(int argc, char *argv[])
             Uint64 timestamp = 0;
             SDL_Surface *frame = SDL_AcquireCameraFrame(app.camera, &timestamp);
             if (frame != NULL) {
-                if (ensure_texture(&app, frame)) {
+                /* While frozen, keep draining frames so the camera stays live
+                   and the next unfrozen frame is always fresh. */
+                if (!app.frozen && ensure_texture(&app, frame)) {
                     app.dirty = true;
                     app.frames++;
                 }
