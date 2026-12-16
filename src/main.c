@@ -17,7 +17,7 @@
 #include <string.h>
 
 #define APP_NAME "MicroView"
-#define APP_VERSION "0.1.0"
+#define APP_VERSION "0.2.0"
 #define MAX_ZOOM 8.0f
 
 typedef struct {
