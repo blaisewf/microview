@@ -97,7 +97,7 @@ jobs:
             <key>LSMinimumSystemVersion</key><string>11.0</string>
             <key>NSHighResolutionCapable</key><true/>
             <key>NSCameraUsageDescription</key>
-            <string>MicroView necesita la cámara para mostrar el microscopio USB.</string>
+            <string>MicroView needs camera access to display the USB microscope.</string>
           </dict>
           </plist>
           PLIST

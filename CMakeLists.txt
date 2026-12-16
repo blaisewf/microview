@@ -5,13 +5,13 @@ project(MicroView VERSION 0.1.0 LANGUAGES C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-# En Windows, CRT estático para que el .exe no dependa del redistribuible de VC++.
+# On Windows, use the static CRT so the .exe does not depend on the VC++ redistributable.
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
-option(MICROVIEW_SYSTEM_SDL3 "Usar SDL3 del sistema si está disponible" ON)
-option(MICROVIEW_STATIC "Enlazar SDL3 estáticamente" ON)
+option(MICROVIEW_SYSTEM_SDL3 "Use system SDL3 if available" ON)
+option(MICROVIEW_STATIC "Link SDL3 statically" ON)
 
 if(MICROVIEW_SYSTEM_SDL3)
     find_package(SDL3 3.2 CONFIG QUIET)

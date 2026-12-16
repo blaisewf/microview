@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=MicroView
-Comment=Visor a pantalla completa para microscopios USB
+Comment=Full-screen viewer for USB microscopes
 Exec=microview
 Type=Application
 Categories=Graphics;

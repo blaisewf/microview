@@ -84,36 +84,3 @@ natively through SDL3 (V4L2 / Media Foundation / AVFoundation).
 
 MIT. See [LICENSE](LICENSE).
 
----
-
-# MicroView (Español)
-
-Visor minimalista a pantalla completa para microscopios USB, nativo y
-multiplataforma (Linux, Windows, macOS).
-
-- Pantalla completa por defecto y resolución máxima de la cámara.
-- Interpolación GPU (640×480 → 1920×1080 o la resolución del monitor).
-- **Ctrl + rueda** para hacer zoom donde está el cursor.
-- Arrastrar para mover, doble clic o `0` para reiniciar el zoom.
-- Reconexión automática si se desconecta la cámara.
-
-Instalación en Linux desde la release:
-
-```sh
-tar xzf MicroView-*.tar.gz
-cd MicroView-*
-./install.sh
-```
-
-En Windows basta con descomprimir el `.zip` y ejecutar `MicroView.exe`
-(SmartScreen → *Más información → Ejecutar de todas formas*). En macOS
-(Apple Silicon) arrastra `MicroView.app` a *Aplicaciones* y ábrelo con clic
-derecho → *Abrir* la primera vez; concede acceso a la cámara.
-
-Compilar:
-
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-./build/microview
-```

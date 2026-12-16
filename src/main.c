@@ -1,12 +1,12 @@
 /*
- * MicroView — visor mínimo para microscopios USB.
+ * MicroView — minimal USB microscope viewer.
  *
- * Nativo y multiplataforma sobre SDL3:
+ * Native and cross-platform on SDL3:
  *   - Linux: V4L2 · Windows: Media Foundation · macOS: AVFoundation
- *   - Render GPU con interpolación lineal
- *   - Pantalla completa, zoom Ctrl+rueda anclado al cursor
+ *   - GPU rendering with linear interpolation
+ *   - Fullscreen, Ctrl+wheel zoom anchored at the cursor
  *
- * Licencia MIT.
+ * MIT License.
  */
 
 #include <SDL3/SDL.h>
@@ -87,7 +87,7 @@ static bool spec_better(const SDL_CameraSpec *a, const SDL_CameraSpec *b)
     if (fps_a != fps_b) {
         return fps_a > fps_b;
     }
-    /* Preferimos formatos empaquetados YUV, suelen ser los más rápidos. */
+    /* Prefer packed YUV formats; they are usually the fastest. */
     const bool yuv_a = (a->format == SDL_PIXELFORMAT_YUY2 || a->format == SDL_PIXELFORMAT_UYVY ||
                         a->format == SDL_PIXELFORMAT_YVYU);
     const bool yuv_b = (b->format == SDL_PIXELFORMAT_YUY2 || b->format == SDL_PIXELFORMAT_UYVY ||
@@ -120,7 +120,7 @@ static bool open_camera(App *app, int index)
             if (s == NULL || s->width <= 0 || s->height <= 0) {
                 continue;
             }
-            /* MJPG no se puede convertir con SDL_ConvertPixels; lo evitamos. */
+            /* MJPG cannot be converted with SDL_ConvertPixels; skip it. */
             if (s->format == SDL_PIXELFORMAT_MJPG) {
                 continue;
             }
@@ -134,7 +134,7 @@ static bool open_camera(App *app, int index)
 
     SDL_Camera *camera = SDL_OpenCamera(id, has_choice ? &chosen : NULL);
     if (camera == NULL) {
-        SDL_Log("No se pudo abrir la cámara %d: %s", index, SDL_GetError());
+        SDL_Log("Could not open camera %d: %s", index, SDL_GetError());
         return false;
     }
 
@@ -148,7 +148,7 @@ static bool open_camera(App *app, int index)
 
     SDL_CameraSpec actual;
     if (SDL_GetCameraFormat(camera, &actual)) {
-        SDL_Log("Cámara %d: %s — %dx%d @ %.0f fps (%s)", index, SDL_GetCameraName(id),
+        SDL_Log("Camera %d: %s — %dx%d @ %.0f fps (%s)", index, SDL_GetCameraName(id),
                 actual.width, actual.height, spec_fps(&actual),
                 SDL_GetPixelFormatName(actual.format));
         app->src_w = actual.width;
@@ -243,7 +243,7 @@ static void toggle_fullscreen(App *app)
 {
     app->fullscreen = !app->fullscreen;
     if (!SDL_SetWindowFullscreen(app->window, app->fullscreen)) {
-        SDL_Log("No se pudo cambiar el modo de pantalla: %s", SDL_GetError());
+        SDL_Log("Could not toggle fullscreen mode: %s", SDL_GetError());
     }
     app->dirty = true;
 }
@@ -262,7 +262,7 @@ static bool ensure_texture(App *app, SDL_Surface *frame)
                                          SDL_TEXTUREACCESS_STREAMING, frame->w, frame->h);
         if (app->texture == NULL) {
             if (!app->texture_failed) {
-                SDL_Log("No se pudo crear la textura: %s", SDL_GetError());
+                SDL_Log("Could not create texture: %s", SDL_GetError());
                 app->texture_failed = true;
             }
             return false;
@@ -286,7 +286,7 @@ static bool ensure_texture(App *app, SDL_Surface *frame)
     if (!SDL_ConvertPixels(frame->w, frame->h, frame->format, frame->pixels, frame->pitch,
                            SDL_PIXELFORMAT_ARGB8888, app->rgba, (int)stride)) {
         if (!app->texture_failed) {
-            SDL_Log("No se pudo convertir el fotograma (%s): %s",
+            SDL_Log("Could not convert frame (%s): %s",
                     SDL_GetPixelFormatName(frame->format), SDL_GetError());
             app->texture_failed = true;
         }
@@ -342,7 +342,7 @@ static void update_title(App *app)
         SDL_snprintf(title, sizeof(title), APP_NAME " - %dx%d -> %dx%d | %.0f fps | %.2fx",
                      app->src_w, app->src_h, app->out_w, app->out_h, app->fps, app->zoom);
     } else {
-        SDL_snprintf(title, sizeof(title), APP_NAME " — esperando cámara…");
+        SDL_snprintf(title, sizeof(title), APP_NAME " — waiting for camera…");
     }
     SDL_SetWindowTitle(app->window, title);
 }
@@ -385,7 +385,7 @@ static void list_cameras(void)
     int count = 0;
     SDL_CameraID *ids = SDL_GetCameras(&count);
     if (ids == NULL || count == 0) {
-        printf("No se ha detectado ninguna cámara.\n");
+        printf("No cameras detected.\n");
         SDL_free(ids);
         return;
     }
@@ -399,20 +399,20 @@ static void list_cameras(void)
 static void usage(const char *argv0)
 {
     printf(APP_NAME " " APP_VERSION "\n\n"
-           "Uso: %s [opciones]\n\n"
-           "  --list              enumera cámaras y formatos\n"
-           "  --device N          índice de cámara (por defecto 0)\n"
-           "  --size WxH          tamaño de ventana (por defecto 1920x1080)\n"
-           "  --windowed          arranca en ventana en vez de pantalla completa\n"
-           "  -h, --help          muestra esta ayuda\n"
-           "  --version           muestra la versión\n\n"
-           "Controles:\n"
-           "  Ctrl + rueda        zoom anclado al cursor\n"
-           "  Arrastrar           mover la imagen ampliada\n"
-           "  Doble clic / 0      restablecer zoom\n"
-           "  F11                 pantalla completa\n"
-           "  Esc                 salir de pantalla completa / cerrar\n"
-           "  Q                   cerrar\n",
+           "Usage: %s [options]\n\n"
+           "  --list              list cameras and formats\n"
+           "  --device N          camera index (default: 0)\n"
+           "  --size WxH          window size (default: 1920x1080)\n"
+           "  --windowed          start windowed instead of fullscreen\n"
+           "  -h, --help          show this help\n"
+           "  --version           show version\n\n"
+           "Controls:\n"
+           "  Ctrl + wheel        zoom anchored at the cursor\n"
+           "  Drag                pan the zoomed image\n"
+           "  Double-click / 0    reset zoom\n"
+           "  F11                 toggle fullscreen\n"
+           "  Esc                 leave fullscreen / quit\n"
+           "  Q                   quit\n",
            argv0);
 }
 
@@ -449,7 +449,7 @@ int main(int argc, char *argv[])
             printf(APP_NAME " " APP_VERSION "\n");
             return 0;
         } else {
-            SDL_Log("Opción desconocida: %s", arg);
+            SDL_Log("Unknown option: %s", arg);
             usage(argv[0]);
             return 1;
         }
@@ -482,16 +482,16 @@ int main(int argc, char *argv[])
         return 1;
     }
     if (!SDL_SetRenderVSync(app.renderer, 1)) {
-        SDL_Log("VSync no disponible: %s", SDL_GetError());
+        SDL_Log("VSync not available: %s", SDL_GetError());
     }
     SDL_Log("Render: %s", SDL_GetRendererName(app.renderer));
 
     app.fullscreen = false;
-    /* La petición de pantalla completa se hace tras mapear la ventana. */
+    /* Request fullscreen after the window is mapped. */
     app.fullscreen_request_ms = app.windowed ? 0 : SDL_GetTicks() + 120;
 
     if (!open_camera(&app, app.requested_device)) {
-        SDL_Log("No hay cámara disponible; se reintentará automáticamente.");
+        SDL_Log("No camera available; will retry automatically.");
         app.last_open_try_ms = SDL_GetTicks();
     }
 
@@ -582,7 +582,7 @@ int main(int argc, char *argv[])
                 break;
             case SDL_EVENT_CAMERA_DEVICE_REMOVED:
                 if (app.camera != NULL && event.cdevice.which == app.camera_id) {
-                    SDL_Log("Cámara desconectada.");
+                    SDL_Log("Camera disconnected.");
                     close_camera(&app);
                     if (app.texture != NULL) {
                         SDL_DestroyTexture(app.texture);
@@ -609,7 +609,7 @@ int main(int argc, char *argv[])
             if (SDL_SetWindowFullscreen(app.window, true)) {
                 app.fullscreen = true;
             } else {
-                SDL_Log("No se pudo activar pantalla completa: %s", SDL_GetError());
+                SDL_Log("Could not enable fullscreen: %s", SDL_GetError());
             }
             clamp_pan(&app);
             app.dirty = true;

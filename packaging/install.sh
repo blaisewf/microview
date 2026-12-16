@@ -1,5 +1,5 @@
 #!/bin/sh
-# Instalador local para Linux (sin privilegios de root).
+# Local Linux installer (no root privileges required).
 set -eu
 
 PREFIX="${PREFIX:-$HOME/.local}"
@@ -12,5 +12,5 @@ install -m 644 "$HERE/MicroView.desktop" "$PREFIX/share/applications/MicroView.d
 install -m 644 "$HERE/microview.svg" \
     "$PREFIX/share/icons/hicolor/scalable/apps/microview.svg"
 update-desktop-database "$PREFIX/share/applications" 2>/dev/null || true
-echo "MicroView instalado en $PREFIX/bin/microview"
-echo "Búscalo en el menú de aplicaciones como «MicroView»."
+echo "MicroView installed to $PREFIX/bin/microview"
+echo "Look for it in your application menu as \"MicroView\"."
